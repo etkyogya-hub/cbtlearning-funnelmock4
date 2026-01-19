@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>CBT Level 3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at top, #02060f, #000);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Inter, Arial, sans-serif;
+}
+
+#scene {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1000px;
+}
+
+#phone {
+  width: 360px;
+  height: 640px;
+  background: linear-gradient(180deg, #0a1220, #000);
+  border-radius: 32px;
+  box-shadow:
+    0 0 0 2px #1e90ff,
+    0 0 25px rgba(30,144,255,0.6),
+    0 40px 80px rgba(0,0,0,0.8);
+  transform: rotateX(6deg) rotateY(-6deg);
+  padding: 18px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+#screen {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at top, #0b1628, #000);
+  border-radius: 22px;
+  padding: 16px;
+  box-sizing: border-box;
+  color: #e6f3ff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.text {
+  text-align: center;
+  opacity: 0;
+  transform: translateY(25px) scale(0.96);
+  animation: pop 0.6s forwards;
+}
+
+.hook { font-size: 20px; font-weight: 600; }
+.question { font-size: 22px; font-weight: bold; }
+.option { font-size: 16px; opacity: 0.85; }
+.timer { font-size: 14px; opacity: 0.6; animation: pulse 1s infinite; }
+#cta { font-size: 14px; color: #5ab0ff; }
+
+@keyframes pop {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse {
+  0% { opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { opacity: 0.3; }
+}
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <div id="phone">
+    <div id="screen">
+      <div id="content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const hooks = [
+  "Kalau kamu yakin, justru itu jebakan.",
+  "Orang pintar sering jatuh di sini.",
+  "Soal ini bukan hafalan.",
+  "Otakmu akan salah kalau terlalu yakin."
+];
+
+const questions = [
+  {
+    q: "Jika P maka Q. Q salah. Maka?",
+    options: ["A. P benar", "B. P salah", "C. Tidak bisa disimpulkan", "D. Q benar"],
+    answer: "C",
+    trap: "Negasi Q tidak otomatis negasi P."
+  },
+  {
+    q: "Semua A adalah B. Sebagian B adalah C. Maka?",
+    options: ["A. Semua A C", "B. Sebagian A C", "C. Tidak bisa disimpulkan", "D. Semua C A"],
+    answer: "C",
+    trap: "Transitivitas palsu."
+  }
+];
+
+const ctas = [
+  "Penjelasan 7 langkah ada di bio.",
+  "Aku bongkar logikanya di bio.",
+  "Versi lengkapnya ada di bio.",
+  "Kenapa ini jebakan? Lihat di bio."
+];
+
+const content = document.getElementById("content");
+
+function random(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function buildSequence() {
+  const q = random(questions);
+  return [
+    `<div class="text hook">${random(hooks)}</div>`,
+    `<div class="text question">${q.q}</div>` +
+      q.options.map(o => `<div class="text option">${o}</div>`).join(""),
+    `<div class="text timer">Pikirkan dulu. Jangan tebak.</div>`,
+    `<div class="text hook">Jebakan: ${q.trap}</div>`,
+    `<div class="text question">Jawaban: ${q.answer}</div>`,
+    `<div class="text" id="cta">${random(ctas)}</div>`
+  ];
+}
+
+let steps = [];
+let i = 0;
+let loop;
+
+function start() {
+  content.innerHTML = "";
+  steps = buildSequence();
+  i = 0;
+  showNext();
+  loop = setInterval(showNext, 1500);
+}
+
+function showNext() {
+  if (i >= steps.length) {
+    clearInterval(loop);
+    return;
+  }
+  const div = document.createElement("div");
+  div.innerHTML = steps[i];
+  content.appendChild(div);
+  i++;
+}
+
+start();
+</script>
+
+</body>
+</html>
